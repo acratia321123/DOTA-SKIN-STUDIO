@@ -1,0 +1,1 @@
+const{contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('studioAPI',{pick:()=>ipcRenderer.invoke('pick'),read:p=>ipcRenderer.invoke('read',p),save:d=>ipcRenderer.invoke('save',d),load:()=>ipcRenderer.invoke('load')});
