@@ -1,0 +1,7 @@
+const {app,BrowserWindow,dialog,ipcMain}=require('electron'),path=require('node:path'),fs=require('node:fs');
+function create(){const w=new BrowserWindow({width:1450,height:900,minWidth:1050,minHeight:700,backgroundColor:'#09080e',autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false}});app.isPackaged?w.loadFile(path.join(__dirname,'../dist/index.html')):w.loadURL('http://127.0.0.1:5173')}
+ipcMain.handle('pick',async()=>{const r=await dialog.showOpenDialog({properties:['openFile'],filters:[{name:'3D model',extensions:['glb','gltf']}]});return r.canceled?null:r.filePaths[0]});
+ipcMain.handle('read',(_,p)=>fs.readFileSync(p).toString('base64'));
+ipcMain.handle('save',async(_,d)=>{const r=await dialog.showSaveDialog({defaultPath:'loadout.json',filters:[{name:'JSON',extensions:['json']}]});if(!r.canceled)fs.writeFileSync(r.filePath,JSON.stringify(d,null,2));return !r.canceled});
+ipcMain.handle('load',async()=>{const r=await dialog.showOpenDialog({properties:['openFile'],filters:[{name:'JSON',extensions:['json']}]});return r.canceled?null:JSON.parse(fs.readFileSync(r.filePaths[0],'utf8'))});
+app.whenReady().then(create);app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});
